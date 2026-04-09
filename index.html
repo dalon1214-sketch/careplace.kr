@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>반려 OO 입양프로젝트</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const C = {
+            bg: "#F2FFF3",
+            bgSoft: "#F7FFF8",
+            deep: "#101D16",
+            green: "#198F51",
+            greenLight: "#2AAF66",
+            greenSoft: "#D0F0DC",
+            greenPale: "#E5F8EB",
+            mint: "#7ECDA0",
+            mintSoft: "#B8E6CC",
+            cream: "#EAF7EE",
+            white: "#FFFFFF",
+            text: "#101D16",
+            sub: "#4A6B55",
+            muted: "#7A9985",
+            border: "#C8E4D2",
+            warm: "#3DAA6D",
+            accent: "#15804A",
+        };
+
+        function useInView(t = 0.18) {
+            const ref = useRef(null);
+            const [v, setV] = useState(false);
+            useEffect(() => {
+                const el = ref.current;
+                if (!el) return;
+                const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) setV(true); }, { threshold: t });
+                o.observe(el);
+                return () => o.disconnect();
+            }, []);
+            return [ref, v];
+        }
+
+        const Fade = ({ children, delay = 0, y = 28 }) => {
+            const [ref, v] = useInView();
+            return <div ref={ref} style={{ opacity: v ? 1 : 0, transform: v ? "none" : `translateY(${y}px)`, transition: `opacity .65s ${delay}s ease, transform .65s ${delay}s ease` }}>{children}</div>;
+        };
+
+        const Wrap = ({ children, style }) => <div style={{ maxWidth: 1080, margin: "0 auto", padding: "0 28px", ...style }}>{children}</div>;
+
+        const Tag = ({ children }) => <span style={{ display: "inline-block", fontSize: 12, fontWeight: 700, letterSpacing: 3, color: C.green, textTransform: "uppercase", marginBottom: 14 }}>{children}</span>;
+
+        const SectionTitle = ({ children, sub }) => (
+            <React.Fragment>
+                <h2 style={{ fontSize: "clamp(28px,5vw,42px)", fontWeight: 800, color: C.deep, lineHeight: 1.3, marginBottom: sub ? 14 : 0, letterSpacing: -1 }}>{children}</h2>
+                {sub && <p style={{ fontSize: 17, color: C.sub, lineHeight: 1.7, maxWidth: 540 }}>{sub}</p>}
+            </React.Fragment>
+        );
+
+        const Nav = () => {
+            const [scrolled, setScrolled] = useState(false);
+            useEffect(() => {
+                const h = () => setScrolled(window.scrollY > 50);
+                window.addEventListener("scroll", h, { passive: true });
+                return () => window.removeEventListener("scroll", h);
+            }, []);
+            const links = [["소개", "#about"], ["진행방식", "#steps"], ["함께하기", "#join"], ["FAQ", "#faq"]];
+            return (
+                <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 999, background: scrolled ? "rgba(242,255,243,.92)" : "transparent", backdropFilter: scrolled ? "blur(14px)" : "none", borderBottom: scrolled ? `1px solid ${C.border}` : "none", transition: "all .3s" }}>
+                    <Wrap style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 64 }}>
+                        <a href="#" style={{ fontWeight: 900, fontSize: 17, color: C.deep, textDecoration: "none", letterSpacing: -0.5 }}>반려 OO 입양프로젝트</a>
+                        <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+                            {links.map(([l, h]) => (
+                                <a key={h} href={h} style={{ fontSize: 14, fontWeight: 600, color: C.text, textDecoration: "none", opacity: .65, transition: "opacity .2s" }}
+                                    onMouseEnter={e => e.target.style.opacity = 1} onMouseLeave={e => e.target.style.opacity = .65}>{l}</a>
+                            ))}
+                            <a href="#join" style={{ fontSize: 13, fontWeight: 700, background: C.green, color: C.white, padding: "8px 20px", borderRadius: 40, textDecoration: "none", transition: "background .2s" }}
+                                onMouseEnter={e => e.target.style.background = C.greenLight} onMouseLeave={e => e.target.style.background = C.green}>참여하기</a>
+                        </div>
+                    </Wrap>
+                </nav>
+            );
+        };
+
+        const Hero = () => (
+            <section style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", background: `linear-gradient(165deg, ${C.cream} 0%, ${C.bg} 40%, ${C.greenPale} 100%)`, overflow: "hidden" }}>
+                <div style={{ position: "absolute", top: "8%", right: "6%", width: 300, height: 300, borderRadius: "50%", background: `radial-gradient(circle,${C.greenSoft}70,transparent 70%)`, pointerEvents: "none" }} />
+                <div style={{ position: "absolute", bottom: "12%", left: "4%", width: 200, height: 200, borderRadius: "50%", background: `radial-gradient(circle,${C.mintSoft}50,transparent 70%)`, pointerEvents: "none" }} />
+                <div style={{ position: "absolute", top: "35%", left: "55%", width: 120, height: 120, borderRadius: "0 45% 45% 45%", background: C.mint, opacity: .08, transform: "rotate(45deg)", pointerEvents: "none" }} />
+                <Wrap>
+                    <div style={{ maxWidth: 640, paddingTop: 80 }}>
+                        <Fade><Tag>이타서울 환경교육 프로젝트</Tag></Fade>
+                        <Fade delay={.1}><h1 style={{ fontSize: "clamp(36px,7vw,58px)", fontWeight: 900, color: C.deep, lineHeight: 1.2, letterSpacing: -2, marginBottom: 24 }}>누구나 애정하는<br />장소가 있잖아요</h1></Fade>
+                        <Fade delay={.2}>
+                            <p style={{ fontSize: "clamp(17px,2.2vw,21px)", color: C.sub, lineHeight: 1.8, marginBottom: 8 }}>매일 걷는 골목, 학교 가는 길, 친구와 놀던 하천.</p>
+                            <p style={{ fontSize: "clamp(17px,2.2vw,21px)", color: C.deep, lineHeight: 1.8, fontWeight: 700, marginBottom: 40 }}>그 장소에 이름을 붙이고, 내가 돌봐주면 어떨까요?</p>
+                        </Fade>
+                        <Fade delay={.35}>
+                            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+                                <a href="#about" style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.green, color: C.white, padding: "16px 32px", borderRadius: 50, fontSize: 16, fontWeight: 700, textDecoration: "none", boxShadow: `0 4px 20px ${C.green}30`, transition: "transform .2s, box-shadow .2s" }}
+                                    onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = `0 8px 28px ${C.green}40`; }}
+                                    onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = `0 4px 20px ${C.green}30`; }}>오늘부터 여기는 내 구역! 반려 OO 입양하기</a>
+                                <a href="#steps" style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", color: C.deep, padding: "16px 28px", borderRadius: 50, fontSize: 16, fontWeight: 600, textDecoration: "none", border: `2px solid ${C.border}`, transition: "border-color .2s" }}
+                                    onMouseEnter={e => e.currentTarget.style.borderColor = C.green} onMouseLeave={e => e.currentTarget.style.borderColor = C.border}>진행방식 보기 →</a>
+                            </div>
+                        </Fade>
+                        <Fade delay={.5}><p style={{ marginTop: 56, fontSize: 14, color: C.warm, fontStyle: "italic", fontWeight: 500 }}>반려동물을 키우고 싶어하는 아이들에게, 반려 장소 선물하기</p></Fade>
+                    </div>
+                </Wrap>
+            </section>
+        );
+
+        const About = () => {
+            const [hov, setHov] = useState(null);
+            const places = [
+                { name: "반려 골목", emoji: "🏘️", desc: "매일 지나는 우리 집 앞 좁은 길" },
+                { name: "반려 하천", emoji: "🌊", desc: "방과 후 친구들과 걷던 물가" },
+                { name: "반려 운동장", emoji: "⚽", desc: "쉬는 시간마다 뛰어놀던 그곳" },
+                { name: "반려 편의점길", emoji: "🏪", desc: "간식 사러 매일 가는 그 길" },
+                { name: "반려 공원", emoji: "🌳", desc: "주말마다 산책하는 동네 쉼터" },
+                { name: "반려 ___", emoji: "✨", desc: "당신만의 장소를 채워주세요" },
+            ];
+            return (
+                <section id="about" style={{ padding: "100px 0", background: C.bgSoft }}>
+                    <Wrap>
+                        <Fade><Tag>About</Tag></Fade>
+                        <Fade delay={.05}><SectionTitle sub="반려동물을 키울 때 이름을 붙이고, 매일 돌보고, 점점 더 사랑하게 되잖아요. 장소도 그럴 수 있어요.">반려 OO 입양하기가 뭐예요?</SectionTitle></Fade>
+                        <Fade delay={.15}><div style={{ marginTop: 32, maxWidth: 600 }}><p style={{ fontSize: 16, lineHeight: 1.85, color: C.sub }}>내가 매일 걷는 길에 이름을 붙이고, <strong style={{ color: C.deep }}>"여기는 내가 돌볼게"</strong>라고 약속하면 — 전에는 그냥 지나치던 곳이 달라 보이기 시작합니다. 안 보이던 쓰레기가 보이고, 계절이 바뀌는 게 보이고, 그 장소가 점점 <strong style={{ color: C.deep }}>내 장소</strong>가 됩니다.</p></div></Fade>
+                        <Fade delay={.25}>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))", gap: 14, marginTop: 48 }}>
+                                {places.map((p, i) => (
+                                    <div key={i} onMouseEnter={() => setHov(i)} onMouseLeave={() => setHov(null)}
+                                        style={{ background: hov === i ? C.deep : C.white, borderRadius: 18, padding: "28px 18px", textAlign: "center", cursor: "default", transition: "all .28s ease", border: `1px solid ${hov === i ? C.deep : C.border}`, transform: hov === i ? "translateY(-5px)" : "none", boxShadow: hov === i ? `0 12px 28px ${C.deep}18` : `0 1px 4px ${C.border}` }}>
+                                        <div style={{ fontSize: 34, marginBottom: 10 }}>{p.emoji}</div>
+                                        <div style={{ fontWeight: 800, fontSize: 15, color: hov === i ? C.greenSoft : C.deep, marginBottom: 6, transition: "color .28s" }}>{p.name}</div>
+                                        <div style={{ fontSize: 12, color: hov === i ? C.mintSoft : C.sub, lineHeight: 1.55, transition: "color .28s" }}>{p.desc}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        </Fade>
+                        <Fade delay={.35}><div style={{ marginTop: 56, padding: "28px 32px", background: C.greenPale, borderRadius: 16, borderLeft: `4px solid ${C.green}` }}><p style={{ fontSize: 15, lineHeight: 1.85, color: C.text, margin: 0 }}><strong style={{ color: C.green }}>반려해변(Adopt-a-Beach)</strong>에서 시작된 아이디어입니다. 한 해변을 정해 꾸준히 돌보는 사람들이 보여준 변화 — 장소에 대한 애착, 환경 감수성, 행동의 지속 — 를 아이들의 일상 속 장소로 가져왔습니다.</p></div></Fade>
+                    </Wrap>
+                </section>
+            );
+        };
+
+        const StepCard = ({ num, emoji, title, desc, delay }) => (
+            <Fade delay={delay}>
+                <div style={{ background: C.white, borderRadius: 20, padding: "36px 28px", border: `1px solid ${C.border}`, position: "relative", overflow: "hidden", height: "100%", transition: "box-shadow .3s, transform .3s" }}
+                    onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 8px 28px ${C.green}12`; e.currentTarget.style.transform = "translateY(-3px)"; }}
+                    onMouseLeave={e => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
+                    <div style={{ position: "absolute", top: -8, right: -8, width: 64, height: 64, borderRadius: "50%", background: `${C.greenSoft}60`, pointerEvents: "none" }} />
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
+                        <div style={{ width: 38, height: 38, borderRadius: "50%", background: C.green, color: C.white, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 16, flexShrink: 0 }}>{num}</div>
+                        <span style={{ fontSize: 28 }}>{emoji}</span>
+                    </div>
+                    <h3 style={{ fontSize: 19, color: C.deep, margin: "0 0 10px", fontWeight: 800 }}>{title}</h3>
+                    <p style={{ fontSize: 14.5, lineHeight: 1.75, color: C.sub, margin: 0 }}>{desc}</p>
+                </div>
+            </Fade>
+        );
+
+        const Steps = () => (
+            <section id="steps" style={{ padding: "100px 0", background: `linear-gradient(180deg, ${C.greenPale}40, ${C.bgSoft})` }}>
+                <Wrap>
+                    <Fade><Tag>Process</Tag></Fade>
+                    <Fade delay={.05}><SectionTitle sub="4주간 4번의 수업으로, 아이들이 직접 경험하고 발견합니다.">반려 OO, 이렇게 진행돼요</SectionTitle></Fade>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 20, marginTop: 48 }}>
+                        <StepCard num="1" emoji="🚶" title="체험 — 첫 플로깅" desc="학교 주변을 걸으며 처음으로 데이터플로깅을 경험합니다. 어떤 쓰레기가 있는지, 어디가 신경 쓰이는지 관찰해요." delay={.1} />
+                        <StepCard num="2" emoji="📝" title="선언 — 반려 장소 정하기" desc="1차시에 걸었던 곳 중 돌보고 싶은 장소를 선정합니다. 이름을 붙이고, 입양 서약서를 써요. 혼자 또는 친구와 함께." delay={.18} />
+                        <StepCard num="3" emoji="🔍" title="관찰 — 변화 탐색" desc="서약 후 일주일. 그 장소가 몇 번 생각났는지, 전에는 안 보이던 게 보이기 시작했는지 이야기 나눠요." delay={.26} />
+                        <StepCard num="4" emoji="💚" title="회고 — 다시 돌보기" desc="두 번째 플로깅 후, 처음과 무엇이 달라졌는지 정리합니다. 계속하고 싶은지, 추천하고 싶은지." delay={.34} />
+                    </div>
+                    <Fade delay={.4}><div style={{ textAlign: "center", marginTop: 48, padding: "22px 28px", background: `${C.green}08`, borderRadius: 14 }}><p style={{ fontSize: 16, color: C.green, margin: 0, fontWeight: 700, fontStyle: "italic" }}>"결론을 내리는 것이 아니라, 탐구하는 과정 자체가 프로그램입니다."</p></div></Fade>
+                </Wrap>
+            </section>
+        );
+
+        const JoinCard = ({ icon, title, desc, cta, dark, delay }) => (
+            <Fade delay={delay}>
+                <div style={{ background: dark ? C.deep : C.white, borderRadius: 22, padding: "36px 30px", border: dark ? "none" : `1px solid ${C.border}`, height: "100%", display: "flex", flexDirection: "column", transition: "transform .3s, box-shadow .3s" }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = `0 12px 32px ${dark ? C.deep : C.border}30`; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "none"; }}>
+                    <div style={{ fontSize: 36, marginBottom: 16 }}>{icon}</div>
+                    <h3 style={{ fontSize: 22, fontWeight: 800, color: dark ? C.greenSoft : C.deep, marginBottom: 12 }}>{title}</h3>
+                    <p style={{ fontSize: 14.5, lineHeight: 1.75, color: dark ? C.mintSoft : C.sub, flex: 1, marginBottom: 24 }}>{desc}</p>
+                    <div style={{ display: "inline-block", padding: "12px 24px", borderRadius: 40, background: dark ? C.green : C.greenPale, color: dark ? C.white : C.green, fontSize: 14, fontWeight: 700, cursor: "pointer", textAlign: "center", transition: "background .2s" }}>{cta}</div>
+                </div>
+            </Fade>
+        );
+
+        const Join = () => (
+            <section id="join" style={{ padding: "100px 0", background: C.bgSoft }}>
+                <Wrap>
+                    <Fade><Tag>함께하기</Tag></Fade>
+                    <Fade delay={.05}><SectionTitle>내 구역을 만들고{"\n"}돌보는 법</SectionTitle></Fade>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 22, marginTop: 48 }}>
+                        <JoinCard icon="🏫" title="학교 참여" desc="선생님 한 분과 학생 20명이면 시작할 수 있어요. 이타시티 앱을 활용하여 환경 데이터도 기록하고, 연구수업 형태로 함께 운영합니다." cta="학교 참여 문의" dark={true} delay={.1} />
+                        <JoinCard icon="🤝" title="파트너" desc="교육청, 환경교육 네트워크, 지자체 등과 함께 프로그램을 전국 학교에 확산합니다. 공동 기획과 사례 공유를 환영합니다." cta="파트너 문의" delay={.18} />
+                        <JoinCard icon="💛" title="후원" desc="반려 OO 프로그램이 더 많은 학교와 아이들에게 닿을 수 있도록, 서약서 인쇄비부터 교사 연수까지 후원으로 함께해주세요." cta="후원하기" delay={.26} />
+                    </div>
+                </Wrap>
+            </section>
+        );
+
+        const Marquee = () => {
+            const items = [
+                { text: "편의점 갈 때 바닥이 다르게 보여요", who: "3학년 학생" },
+                { text: "이름 붙이니까 진짜 내 장소 같아요", who: "3학년 학생" },
+                { text: "일주일에 세 번이나 생각났어요", who: "3학년 학생" },
+                { text: "친구랑 같이 하니까 더 자주 가게 돼요", who: "3학년 학생" },
+                { text: "장소 애착이 이렇게 빨리 생기다니", who: "담당 교사" },
+                { text: "아이들의 관찰력이 눈에 띄게 달라졌어요", who: "담당 교사" },
+            ];
+            const doubled = [...items, ...items];
+            return (
+                <section style={{ padding: "48px 0", background: C.greenPale, overflow: "hidden" }}>
+                    <Fade><div style={{ textAlign: "center", marginBottom: 28 }}><Tag>이런 변화가 있었어요</Tag></div></Fade>
+                    <div style={{ display: "flex", gap: 16, animation: "marquee 35s linear infinite", width: "max-content" }}>
+                        {doubled.map((item, i) => (
+                            <div key={i} style={{ background: C.white, borderRadius: 16, padding: "22px 28px", minWidth: 280, border: `1px solid ${C.border}`, flexShrink: 0 }}>
+                                <p style={{ fontSize: 15, color: C.deep, lineHeight: 1.6, margin: "0 0 12px", fontWeight: 500 }}>"{item.text}"</p>
+                                <p style={{ fontSize: 12, color: C.green, margin: 0, fontWeight: 700 }}>{item.who}</p>
+                            </div>
+                        ))}
+                    </div>
+                    <p style={{ textAlign: "center", fontSize: 12, color: C.muted, marginTop: 20, fontStyle: "italic" }}>* 연구수업 진행 시 수집될 학생·교사 반응 예시입니다</p>
+                </section>
+            );
+        };
+
+        const FaqItem = ({ q, a, open, onClick }) => (
+            <div style={{ borderBottom: `1px solid ${C.border}` }}>
+                <button onClick={onClick} style={{ width: "100%", padding: "22px 0", background: "none", border: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", textAlign: "left", fontFamily: "inherit" }}>
+                    <span style={{ fontSize: 16, fontWeight: 700, color: C.deep }}>Q. {q}</span>
+                    <span style={{ fontSize: 22, color: C.green, transition: "transform .3s", transform: open ? "rotate(45deg)" : "none", flexShrink: 0, marginLeft: 16 }}>+</span>
+                </button>
+                <div style={{ maxHeight: open ? 300 : 0, overflow: "hidden", transition: "max-height .35s ease" }}><p style={{ fontSize: 15, lineHeight: 1.8, color: C.sub, padding: "0 0 22px", margin: 0 }}>{a}</p></div>
+            </div>
+        );
+
+        const Faq = () => {
+            const [openIdx, setOpenIdx] = useState(null);
+            const items = [
+                { q: "반려 OO 프로젝트는 무엇인가요?", a: "학생들이 등굣길이나 자주 다니는 장소를 하나 골라 '반려 장소'로 입양하고, 이름을 붙이고, 정기적으로 돌보는 환경교육 프로그램입니다." },
+                { q: "어떤 학교든 참여할 수 있나요?", a: "네. 선생님 한 분과 참여 희망 학생 20명 이상이면 시작할 수 있습니다. 이타시티 앱을 활용하여 환경 데이터를 기록하고, 프로그램 자료를 제공합니다." },
+                { q: "비용이 드나요?", a: "파일럿 기간에는 무상입니다. 전국 확산 시에는 참가비 1만원(비영리 후원, 기부금 영수증 발급 가능)이 있으며, 20명 이상 모집 시 개설됩니다." },
+                { q: "플로깅 경험이 없는 학생도 괜찮은가요?", a: "물론입니다. 1차시에서 플로깅 체험을 먼저 하고, 그 경험을 바탕으로 2차시에 장소를 선정하는 구조입니다." },
+                { q: "혼자 해도 되고 친구랑 같이 해도 되나요?", a: "네. 참여 학생이 자유롭게 선택합니다. 두 형태 모두 의미 있는 관찰 데이터가 됩니다." },
+                { q: "파트너나 후원으로 참여하고 싶어요.", a: "교육청, 환경교육 네트워크, 기업 CSR 등 다양한 형태의 협력을 환영합니다. 이타서울로 문의해주세요." },
+            ];
+            return (
+                <section id="faq" style={{ padding: "100px 0", background: C.bgSoft }}>
+                    <Wrap style={{ maxWidth: 720 }}>
+                        <Fade><Tag>FAQ</Tag></Fade>
+                        <Fade delay={.05}><SectionTitle>자주 묻는 질문</SectionTitle></Fade>
+                        <div style={{ marginTop: 40 }}>{items.map((item, i) => <FaqItem key={i} q={item.q} a={item.a} open={openIdx === i} onClick={() => setOpenIdx(openIdx === i ? null : i)} />)}</div>
+                    </Wrap>
+                </section>
+            );
+        };
+
+        const Cta = () => (
+            <section style={{ padding: "100px 0", background: C.deep, position: "relative", overflow: "hidden" }}>
+                <div style={{ position: "absolute", top: -60, right: -60, width: 300, height: 300, borderRadius: "50%", background: `${C.green}12`, pointerEvents: "none" }} />
+                <div style={{ position: "absolute", bottom: -40, left: -40, width: 200, height: 200, borderRadius: "50%", background: `${C.mint}10`, pointerEvents: "none" }} />
+                <Wrap style={{ textAlign: "center", position: "relative", zIndex: 1 }}>
+                    <Fade><h2 style={{ fontSize: "clamp(28px,5vw,44px)", fontWeight: 900, color: C.greenSoft, lineHeight: 1.3, marginBottom: 18, letterSpacing: -1 }}>내가 사랑하는 장소,<br />오늘부터 내가 돌봅니다</h2></Fade>
+                    <Fade delay={.1}><p style={{ fontSize: 17, color: C.mintSoft, lineHeight: 1.7, marginBottom: 40 }}>전국 어디든, 선생님 한 분과 학생 20명이면 시작할 수 있어요.</p></Fade>
+                    <Fade delay={.2}>
+                        <div style={{ display: "inline-flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+                            <a href="#join" style={{ display: "inline-block", background: C.green, color: C.white, padding: "16px 36px", borderRadius: 50, fontSize: 16, fontWeight: 700, textDecoration: "none", transition: "transform .2s" }}
+                                onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"} onMouseLeave={e => e.currentTarget.style.transform = "none"}>학교 참여 문의</a>
+                            <a href="#join" style={{ display: "inline-block", background: "transparent", color: C.greenSoft, padding: "16px 36px", borderRadius: 50, fontSize: 16, fontWeight: 600, textDecoration: "none", border: `2px solid ${C.green}60`, transition: "border-color .2s" }}
+                                onMouseEnter={e => e.currentTarget.style.borderColor = C.green} onMouseLeave={e => e.currentTarget.style.borderColor = `${C.green}60`}>후원하기</a>
+                        </div>
+                    </Fade>
+                </Wrap>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer style={{ padding: "56px 0 40px", background: C.cream, borderTop: `1px solid ${C.border}` }}>
+                <Wrap>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 40, marginBottom: 40 }}>
+                        <div><p style={{ fontWeight: 900, fontSize: 18, color: C.deep, marginBottom: 10 }}>반려 OO 입양프로젝트</p><p style={{ fontSize: 13, color: C.sub, lineHeight: 1.7 }}>이타서울 환경교육 프로젝트<br />나만의 반려 장소 입양</p></div>
+                        <div><p style={{ fontWeight: 700, fontSize: 13, color: C.deep, marginBottom: 10 }}>프로젝트</p>{["소개", "진행방식", "자주 묻는 질문"].map(t => <p key={t} style={{ fontSize: 13, color: C.sub, marginBottom: 6, cursor: "pointer" }}>{t}</p>)}</div>
+                        <div><p style={{ fontWeight: 700, fontSize: 13, color: C.deep, marginBottom: 10 }}>함께하기</p>{["학교 참여", "파트너", "후원"].map(t => <p key={t} style={{ fontSize: 13, color: C.sub, marginBottom: 6, cursor: "pointer" }}>{t}</p>)}</div>
+                        <div><p style={{ fontWeight: 700, fontSize: 13, color: C.deep, marginBottom: 10 }}>이타서울</p><p style={{ fontSize: 13, color: C.sub, lineHeight: 1.7 }}>비영리 환경교육 단체<br />사회공헌팀</p></div>
+                    </div>
+                    <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+                        <p style={{ fontSize: 12, color: C.muted }}>© 2026 이타서울. All rights reserved.</p>
+                        <div style={{ display: "flex", gap: 20 }}><span style={{ fontSize: 12, color: C.muted, cursor: "pointer" }}>개인정보처리방침</span><span style={{ fontSize: 12, color: C.muted, cursor: "pointer" }}>이용약관</span></div>
+                    </div>
+                </Wrap>
+            </footer>
+        );
+
+        function App() {
+            return (
+                <div style={{ fontFamily: "'Pretendard', -apple-system, sans-serif", color: C.text }}>
+                    <style>{`
+                        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+                        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+                        html { scroll-behavior: smooth; }
+                        body { background: ${C.bg}; font-family: 'Pretendard', -apple-system, sans-serif; }
+                        ::selection { background: ${C.greenSoft}; }
+                        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+                        h1, h2, h3, h4, h5, h6, p, span, a, button, div { font-family: 'Pretendard', -apple-system, sans-serif; }
+                    `}</style>
+                    <Nav />
+                    <Hero />
+                    <About />
+                    <Steps />
+                    <Marquee />
+                    <Join />
+                    <Faq />
+                    <Cta />
+                    <Footer />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
